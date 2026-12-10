@@ -57,6 +57,7 @@ export class Logs {
     alias: "service",
     transform: stringAttribute,
   });
+  environment = input(undefined, { transform: stringAttribute });
   projects = input([], { alias: "project", transform: stringArrAttribute });
 
   displayedColumns = ["level", "timestamp", "service", "body"];
@@ -66,6 +67,7 @@ export class Logs {
   isLoadingMore = this.service.isLoadingMore;
   initialLoadComplete = this.service.initialLoadComplete;
   services = this.service.services;
+  environments = this.service.environments;
   hasNextPage = this.service.hasNextPage;
   hitCount = this.service.hitCount;
 
@@ -77,6 +79,9 @@ export class Logs {
   });
   serviceForm = new FormGroup({
     service: new FormControl<string>(""),
+  });
+  environmentForm = new FormGroup({
+    environment: new FormControl<string>(""),
   });
 
   levelOptions = [
@@ -95,6 +100,13 @@ export class Logs {
     })),
   );
 
+  environmentOptions = computed(() =>
+    this.environments().map((e: { name: string }) => ({
+      value: e.name,
+      label: e.name,
+    })),
+  );
+
   constructor() {
     // Reset the header hit count when filters change (not cursor).
     effect(() => {
@@ -104,6 +116,7 @@ export class Logs {
       this.end();
       this.level();
       this.service_();
+      this.environment();
       this.projects();
       // Reset when any filter changes
       this.service.resetHitCount();
@@ -119,6 +132,7 @@ export class Logs {
         end: this.end(),
         level: this.level().length ? this.level() : undefined,
         service: this.service_(),
+        environment: this.environment(),
         project: this.projects().length ? this.projects() : undefined,
       }),
     );
@@ -140,6 +154,15 @@ export class Logs {
       this.services().length === 0
         ? this.serviceForm.disable()
         : this.serviceForm.enable(),
+    );
+    effect(() => {
+      const environment = this.environment();
+      this.environmentForm.setValue({ environment: environment ?? null });
+    });
+    effect(() =>
+      this.environments().length === 0
+        ? this.environmentForm.disable()
+        : this.environmentForm.enable(),
     );
   }
 
@@ -177,12 +200,23 @@ export class Logs {
     });
   }
 
+  onEnvironmentChange(event: MatSelectChange) {
+    this.router.navigate([], {
+      queryParams: {
+        environment: event.value || undefined,
+        cursor: undefined,
+      },
+      queryParamsHandling: "merge",
+    });
+  }
+
   clearFilters() {
     this.router.navigate([], {
       queryParams: {
         query: undefined,
         level: undefined,
         service: undefined,
+        environment: undefined,
         start: undefined,
         end: undefined,
         project: undefined,

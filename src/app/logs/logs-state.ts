@@ -7,6 +7,7 @@ export interface LogsParams {
   cursor?: string;
   level?: string[];
   service?: string;
+  environment?: string;
   query?: string;
   project?: string[];
   start?: string;
@@ -32,6 +33,7 @@ export class LogsService {
           cursor: params.cursor,
           level: params.level,
           service: params.service,
+          environment: params.environment,
           query: params.query,
           project: params.project?.map(Number),
           start: params.start,
@@ -42,19 +44,23 @@ export class LogsService {
     },
   }));
 
-  // Services list for filter dropdown
+  // Service and environment lists for the filter dropdowns
   #orgSlug = computed(() => this.params()?.orgSlug);
-  #servicesResource = apiResource(this.#orgSlug, (orgSlug) => ({
-    url: "/api/0/organizations/{organization_id_or_slug}/logs/resources/",
-    options: {
-      params: {
-        path: this.organizationsService.orgPath(orgSlug),
-        query: {
-          resource_type: "service",
+  #resources(resourceType: "service" | "environment") {
+    return apiResource(this.#orgSlug, (orgSlug) => ({
+      url: "/api/0/organizations/{organization_id_or_slug}/logs/resources/",
+      options: {
+        params: {
+          path: this.organizationsService.orgPath(orgSlug),
+          query: {
+            resource_type: resourceType,
+          },
         },
       },
-    },
-  }));
+    }));
+  }
+  #servicesResource = this.#resources("service");
+  #environmentsResource = this.#resources("environment");
 
   constructor() {
     // When resource loads, handle accumulation
@@ -108,6 +114,11 @@ export class LogsService {
       : (this.#servicesResource.value() ?? []),
   );
   servicesLoading = computed(() => this.#servicesResource.isLoading());
+  environments = computed(() =>
+    this.#environmentsResource.error()
+      ? []
+      : (this.#environmentsResource.value() ?? []),
+  );
 
   loadMore() {
     const nextParams = this.paginator()?.nextPageParams;
