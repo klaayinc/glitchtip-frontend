@@ -41,11 +41,13 @@ export class MonitorListService {
   private organizationsService = inject(OrganizationsService);
   cursor = signal<string | undefined>(undefined);
   sort = signal<MonitorSort>(DEFAULT_MONITOR_SORT);
+  environment = signal<string | undefined>(undefined);
   private monitorsResource = resource({
     params: () => ({
       organizationSlug: this.activeOrganizationSlug(),
       cursor: this.cursor(),
       sort: this.sort(),
+      environment: this.environment(),
     }),
     // Define an async loader that retrieves data.
     // The resource calls this function every time the `request` value changes.
@@ -55,7 +57,11 @@ export class MonitorListService {
         {
           params: {
             path: this.organizationsService.orgPath(params.organizationSlug),
-            query: { cursor: params.cursor, sort: params.sort },
+            query: {
+              cursor: params.cursor,
+              sort: params.sort,
+              environment: params.environment,
+            },
           },
         },
       );

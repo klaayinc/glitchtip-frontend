@@ -9185,6 +9185,7 @@ export interface operations {
         parameters: {
             query?: {
                 sort?: "created" | "-created" | "name" | "-name" | "project" | "-project" | "status" | "-status";
+                environment?: string | null;
                 /** @description Number of results to return per page. */
                 limit?: number | null;
                 /** @description The pagination cursor value. */

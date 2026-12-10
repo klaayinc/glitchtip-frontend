@@ -6,6 +6,7 @@ import {
   input,
   effect,
   signal,
+  computed,
 } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { ActivatedRoute, Router, RouterModule } from "@angular/router";
@@ -34,6 +35,7 @@ import { LoadingOverlayComponent } from "src/app/shared/loading-overlay/loading-
 import { EmptyStateComponent } from "src/app/shared/empty-state/empty-state.component";
 import { StatusPillComponent } from "src/app/shared/status-pill/status-pill.component";
 import { OrganizationsService } from "src/app/api/organizations.service";
+import { EnvironmentsService } from "src/app/api/environments.service";
 
 @Component({
   selector: "gt-monitor-list",
@@ -65,8 +67,10 @@ export class MonitorListComponent {
   protected breakPointObserver = inject(BreakpointObserver);
   service = inject(MonitorListService);
   private organizationsService = inject(OrganizationsService);
+  private environmentsService = inject(EnvironmentsService);
   cursor = input(undefined, { transform: stringAttribute });
   sort = input(undefined, { transform: stringAttribute });
+  environment = input(undefined, { transform: stringAttribute });
 
   tooltipDisabled = false;
   monitors = this.service.monitors;
@@ -86,11 +90,29 @@ export class MonitorListComponent {
   sortForm = new FormGroup({
     sort: new FormControl<MonitorSort>(DEFAULT_MONITOR_SORT),
   });
+  environmentForm = new FormGroup({
+    environment: new FormControl<string | null>(null),
+  });
+  environmentNames = computed(() => [
+    ...new Set(
+      this.environmentsService.orgEnvironments().map((env) => env.name),
+    ),
+  ]);
 
   constructor() {
     effect(() => {
       this.service.cursor.set(this.cursor());
     });
+    effect(() => {
+      const environment = this.environment();
+      this.service.environment.set(environment);
+      this.environmentForm.setValue({ environment: environment ?? null });
+    });
+    effect(() =>
+      this.environmentNames().length === 0
+        ? this.environmentForm.disable()
+        : this.environmentForm.enable(),
+    );
     effect(() => {
       const sort = toMonitorSort(this.sort());
       this.service.sort.set(sort);
@@ -114,6 +136,13 @@ export class MonitorListComponent {
     // Drop the cursor: a page position from the old order means nothing here.
     this.router.navigate([], {
       queryParams: { cursor: null, sort: event.value },
+      queryParamsHandling: "merge",
+    });
+  }
+
+  filterByEnvironment(event: MatSelectChange) {
+    this.router.navigate([], {
+      queryParams: { cursor: null, environment: event.value },
       queryParamsHandling: "merge",
     });
   }
