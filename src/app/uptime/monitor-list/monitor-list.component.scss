@@ -50,10 +50,27 @@ table {
   }
 }
 
+.monitor-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--gt-space-2, 8px);
+  min-width: 0;
+}
+
 .project-name {
   white-space: nowrap;
   text-overflow: ellipsis;
   overflow: hidden;
+}
+
+// The neutral badge of .list-row__tag, which only gt-list-row gets.
+.environment-tag {
+  padding: 0 var(--gt-space-2, 8px);
+  border-radius: var(--mat-sys-corner-extra-small);
+  font: var(--mat-sys-label-medium);
+  color: var(--mat-sys-on-surface-variant);
+  background-color: var(--mat-sys-surface-container-highest);
+  white-space: nowrap;
 }
 
 .mat-column-checkChart {

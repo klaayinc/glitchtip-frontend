@@ -24,6 +24,9 @@
 </gt-top-app-bar>
 <section class="l-body l-body--full-width l-body--flex mat-elevation-z0">
   <gt-data-filter-bar
+    [environmentForm]="environmentForm"
+    [organizationEnvironments]="environmentNames()"
+    (filterByEnvironment)="filterByEnvironment($event)"
     [sortForm]="sortForm"
     [sorts]="sorts"
     (sortByChanged)="sortByChanged($event)"
@@ -72,9 +75,16 @@
                     >{{ monitor.url }}
                   </a>
                 </div>
-                @if (monitor.projectName) {
-                  <div class="caption-text project-name">
-                    {{ monitor.projectName }}
+                @if (monitor.projectName || monitor.envName) {
+                  <div class="monitor-meta">
+                    @if (monitor.projectName) {
+                      <span class="caption-text project-name">{{
+                        monitor.projectName
+                      }}</span>
+                    }
+                    @if (monitor.envName) {
+                      <span class="environment-tag">{{ monitor.envName }}</span>
+                    }
                   </div>
                 }
               </div>
