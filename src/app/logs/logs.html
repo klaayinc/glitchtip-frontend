@@ -60,7 +60,27 @@
       </mat-select>
     </mat-form-field>
 
-    @if (query() || level().length || service_() || start() || end()) {
+    <mat-form-field appearance="outline" class="filter-field">
+      <mat-label i18n>Environment</mat-label>
+      <mat-select
+        [formControl]="environmentForm.controls.environment"
+        (selectionChange)="onEnvironmentChange($event)"
+      >
+        <mat-option i18n value="">All environments</mat-option>
+        @for (opt of environmentOptions(); track opt.value) {
+          <mat-option [value]="opt.value">{{ opt.label }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    @if (
+      query() ||
+      level().length ||
+      service_() ||
+      environment() ||
+      start() ||
+      end()
+    ) {
       <button mat-button (click)="clearFilters()" class="clear-btn">
         <mat-icon>clear</mat-icon>
         <span i18n>Clear filters</span>
@@ -106,7 +126,7 @@
               </div>
             }
           } @else if (initialLoadComplete() && !isLoading()) {
-            @if (query() || level().length || service_()) {
+            @if (query() || level().length || service_() || environment()) {
               <gt-empty-state
                 icon="search"
                 i18n-title
