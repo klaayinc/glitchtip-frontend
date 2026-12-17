@@ -17,6 +17,14 @@
               >
             }
           }
+          @for (
+            environment of release.deployEnvironments;
+            track environment
+          ) {
+            <span
+              ><span class="chip environment-tag">{{ environment }}</span></span
+            >
+          }
           @if (paginator()?.count; as count) {
             <span i18n>{+count, plural,
               =1 {<b>1</b> file}

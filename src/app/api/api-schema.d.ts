@@ -5718,6 +5718,8 @@ export interface components {
              * @default 0
              */
             deployCount: number;
+            /** Deployenvironments */
+            deployEnvironments: string[];
         };
         /** ReleaseIn */
         ReleaseIn: {

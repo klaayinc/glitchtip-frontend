@@ -29,6 +29,21 @@ table {
   width: 10%;
 }
 
+.environments {
+  display: flex;
+  gap: var(--gt-space-2, 8px);
+}
+
+// The neutral badge of the monitor list's environment tag.
+.environment-tag {
+  padding: 0 var(--gt-space-2, 8px);
+  border-radius: var(--mat-sys-corner-extra-small);
+  font: var(--mat-sys-label-medium);
+  color: var(--mat-sys-on-surface-variant);
+  background-color: var(--mat-sys-surface-container-highest);
+  white-space: nowrap;
+}
+
 .version {
   padding-top: 8px;
   padding-bottom: 8px;
