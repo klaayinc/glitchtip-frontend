@@ -41,7 +41,7 @@ export class Releases {
   cursor = input<string | undefined>();
   paginator = this.service.paginator;
   tooltipDisabled = false;
-  displayedColumns = ["version", "created"];
+  displayedColumns = ["version", "environments", "created"];
   releases = this.service.releases;
   errors = this.service.errors;
   isLoading = this.service.isLoading;
